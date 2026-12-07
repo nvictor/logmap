@@ -73,7 +73,6 @@ gcx login
 - Grouping by a structured metadata field depends on the Loki version.
 - Very high label cardinality makes the aggregation slow or rejected by Loki. The app reports the error and does not fall back to downloading logs.
 - The app is not sandboxed, because it has to run gcx.
-- No app icon yet.
 
 ## Try it without Grafana
 
