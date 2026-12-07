@@ -173,7 +173,7 @@ let volumeFixture = #"""
             {"status":"success","data":{"resultType":"streams","result":[
               {"stream":{"service_name":"api"},"values":[
                 {"timestamp":"1796637600000000000","line":"older","structuredMetadata":{"detected_level":"error"}},
-                {"timestamp":"1796637660000000000","line":"newer","parsed":{"detected_level":"fatal"}}
+                {"timestamp":"1796637660000000000","line":"\u001b[31mnewer\u001b[0m","parsed":{"detected_level":"fatal"}}
               ]}
             ]}}
             """#
@@ -184,6 +184,16 @@ let volumeFixture = #"""
         #expect(lines.map(\.line) == ["newer"])
         #expect(lines[0].level == "fatal")
         #expect(lines[0].date == Date(timeIntervalSince1970: 1_796_637_660))
+    }
+
+    @Test func removesTerminalSequences() {
+        #expect(LogLine.plain("\u{1B}[1;31mERROR\u{1B}[0m boom\u{1B}[K") == "ERROR boom")
+        #expect(LogLine.plain("\u{1B}[38;5;208mwarn\u{1B}[m") == "warn")
+        #expect(LogLine.plain("\u{1B}]8;;https://x.example\u{07}link\u{1B}]8;;\u{1B}\\") == "link")
+        #expect(LogLine.plain("\u{1B}(Bdone\u{1B}") == "done")
+        #expect(LogLine.plain(#"{"msg":"\u001b[32mok\u001B[0m \x1b[1mb\033[0m"}"#) == #"{"msg":"ok b"}"#)
+        let untouched = "[INFO] items[0] = 3m, path C:\\tmp\n\tat line 2"
+        #expect(LogLine.plain(untouched) == untouched)
     }
 
     @Test func demoIsSelfConsistent() throws {

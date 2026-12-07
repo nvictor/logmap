@@ -174,6 +174,18 @@ public struct LogLine: Sendable, Identifiable, Equatable {
     public let line: String
     public let level: String?
     public let labels: [String: String]
+
+    /// Color and cursor codes meant for a terminal. The app does not render them, so they are removed.
+    /// Covers real escape characters and the same codes written out as text inside a line, such as `\u001b[31m`.
+    private static let terminalSequences = [
+        #"(?:\x1B\[|\x9B|\\(?:u001[bB]|x1[bB]|033)\[)[\x30-\x3F]*[\x20-\x2F]*[\x40-\x7E]"#,  // color, cursor
+        #"\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)"#,  // window title, hyperlink
+        #"\x1B(?:[\x20-\x2F]*[\x30-\x7E])?"#,  // any other escape
+    ].joined(separator: "|")
+
+    static func plain(_ text: String) -> String {
+        text.replacingOccurrences(of: terminalSequences, with: "", options: .regularExpression)
+    }
 }
 
 extension GCX {
@@ -216,7 +228,7 @@ extension GCX {
                 // Timestamps are nanoseconds since the epoch, as text.
                 let date = entry.timestamp.flatMap(Double.init).map { Date(timeIntervalSince1970: $0 / 1_000_000_000) }
                 let level = entry.structuredMetadata?[settings.severityField] ?? entry.parsed?[settings.severityField] ?? labels[settings.severityField]
-                lines.append((date, entry.line ?? "", level, labels))
+                lines.append((date, LogLine.plain(entry.line ?? ""), level, labels))
             }
         }
         lines.sort { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
