@@ -52,6 +52,7 @@ gcx login
 
 - A scope is a name, a gcx context, a Loki datasource, and at least one matcher, for example `namespace = "payments"`.
 - Create scopes in Settings, Scopes. They are saved in `~/Library/Application Support/Logmap/scopes.json`.
+- Import or export them as JSON from the ⋯ button. [Write a JSON import file](docs/import-file.md) to create or edit scopes outside the app.
 - Rules the app enforces below the UI:
   - No scope, no query.
   - Every call passes `--context` and the datasource explicitly.
